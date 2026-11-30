@@ -66,7 +66,7 @@ function getRandomCard() {
 }
 	currentCard = choices[Math.floor(Math.random() * choices.length)];
 	question.innerHTML = `<h3>${currentCard.question}</h3>`;
-	answer.innerHTML = `<h3>No cards here</h3>`;
+	answer.innerHTML = `<h3>${currentCard.answer}</h3>`;
 }
 
 checkButton.addEventListener('click', () => {
