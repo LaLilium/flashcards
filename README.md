@@ -19,7 +19,7 @@ https://www.youtube.com/watch?v=urf3kHQX7aI
 	= MAIC x10 50 mark essay questions 
 	= Genetics :)
 - adding button to flag if I got a question wrong and send it to a "wrong" pile
-- make flashcards in a private repo so material isn't published publically
+- make flashcards in my local files so material isn't published publically
 
 ## how can you run
 
