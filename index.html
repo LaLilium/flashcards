@@ -9,22 +9,35 @@
 		<link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=Xmind:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 
 	</head>
-	<body onload="getRandomword()">
+	<body>
 		<h1 class="title">Flashcards</h1>
 
-		<div class="question">
-			<h3>Question</h3>
-		</div>
+		<select class ="module">
+			<option value="all">All modules</option>
+			<option value="metabolism">Metabolism</option>
+			<option value="dtip">DTIP</option>
+			<option value="genetics">Genetics</option>
+			<option value="essay">Metabolism essays</option>
+		</select>
 
-		<div class="answer">
-			<h3>Answer</h3>
-
-		</div>
+		<div class="question"><h3>Question</h3></div>
+		<div class="answer"><h3>Answer</h3></div>
 		
 		<div class="button">
 			<button class="check">Check answer</button>
+			<button class="wrong">Got it wrong</button>
+			<button class="right">Got it right</button>"
 			<button class="next">Next answer</button>
+			<button class="pilemode">Practice wrong pile</button>
 		</div>
+
+		<h3>Wrong pile</h3>
+		<ul class="pilelist"></ul>
+
+		<script src="../flashcards-cards/metabolism.js"></script>
+                <script src="../flashcards-cards/dtip.js"></script>
+                <script src="../flashcards-cards/genetics.js"></script>
+                <script src="../flashcards-cards/metabolism_essay.js"></script>
 		<script src="js/app.js"></script>
 	</body>
 </html>
