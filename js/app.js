@@ -7,6 +7,8 @@ const rightButton = document.querySelector('.right');
 const pileModeButton = document.querySelector('.pilemode');
 const moduleSelect = document.querySelector('.module');
 const pileList = document.querySelector('.pilelist');
+const counter = document.querySelector('.counter');
+const resetButton = document.querySelector('.resetprogress');
 
 const cards = {
 	metabolism: metabolismCards,
@@ -18,6 +20,7 @@ const cards = {
 let currentCard = null;
 let wrongPile = JSON.parse(localStorage.getItem('wrongPile') || '[]');
 let pileMode = false;
+const seen = new Set();
 
 function showPile() {
 	pileList.innerHTML = wrongPile.length
@@ -26,48 +29,69 @@ function showPile() {
 }
 
 function savePile() {
-  localStorage.setItem('wrongPile', JSON.stringify(wrongPile));
-  showPile();
+	localStorage.setItem('wrongPile', JSON.stringify(wrongPile));
+	showPile();
 }
 
 function getPool() {
-  const chosen = moduleSelect.value;
-  let pool = chosen === 'all' ? Object.values(cards).flat() : cards[chosen];
-  if (pileMode) pool = pool.filter(c => wrongPile.includes(c.question));
-  return pool;
+	const chosen = moduleSelect.value;
+	let pool = chosen === 'all' ? Object.values(cards).flat() : cards[chosen];
+	if (pileMode) pool = pool.filter(c => wrongPile.includes(c.question));
+	return pool;
+}
+
+function markSeen() {
+	if (currentCard) seen.add(currentCard);
+ }
+
+function updateCounter() {
+	const pool = getPool();
+	if (pileMode) {
+		counter.textContent = `Wrong pile: ${pool.length}`;
+		return;
+	}
+	const done = pool.filter(c => seen.has(c)).length;
+	counter.textContent = `Done: ${done} / ${pool.length}`;
 }
 
 function getRandomCard() {
-  const pool = getPool();
-  answer.style.display = 'none';
-  if (pool.length === 0) {
-    question.innerHTML = '<h3>No cards here</h3>';
-    currentCard = null;
-    return;
-  }
-  currentCard = pool[Math.floor(Math.random() * pool.length)];
-  question.innerHTML = `<h3>${currentCard.question}</h3>`;
-  answer.innerHTML = `<h3>${currentCard.answer}</h3>`;
+	const pool = getPool();
+	answer.style.display = 'none'
+	updateCounter();
+	const choices = pileMode ? pool : pool.filter(c => !seen.has(c));
+	if (choices.length === 0) {
+		question.innerHTML = pileMode ? '<h3>No cards here</h3>' : '<h3>All completed in this section!</h3>';
+		currentCard = null;
+		return;
+}
+	currentCard = choices[Math.floor(Math.random() * choices.length)];
+	question.innerHTML = `<h3>${currentCard.question}</h3>`;
+	answer.innerHTML = `<h3>No cards here</h3>`;
 }
 
 checkButton.addEventListener('click', () => {
-  answer.style.display = 'block';
+	answer.style.display = 'block';
 });
 
-nextButton.addEventListener('click', getRandomCard);
+nextButton.addEventListener('click', () => {
+	markSeen();
+	getRandomCard();
+});
 
 wrongButton.addEventListener('click', () => {
-  if (currentCard && !wrongPile.includes(currentCard.question)) {
+	markSeen();
+	if (currentCard && !wrongPile.includes(currentCard.question)) {
     wrongPile.push(currentCard.question);
     savePile();
   }
-  getRandomCard();
+	getRandomCard();
 });
 
 rightButton.addEventListener('click', () => {
-  if (currentCard) {
-    wrongPile = wrongPile.filter(q => q !== currentCard.question);
-    savePile();
+	markSeen();
+	if (currentCard) {
+		wrongPile = wrongPile.filter(q => q !== currentCard.question);
+		savePile();
   }
   getRandomCard();
 });
@@ -75,9 +99,16 @@ rightButton.addEventListener('click', () => {
 moduleSelect.addEventListener('change', getRandomCard);
 
 pileModeButton.addEventListener('click', () => {
-  pileMode = !pileMode;
-  pileModeButton.textContent = pileMode ? 'Back to all cards' : 'Practise wrong pile';
-  getRandomCard();
+	pileMode = !pileMode;
+	pileModeButton.textContent = pileMode ? 'Back to all cards' : 'Practise wrong pile';
+	getRandomCard();
+});
+
+resetButton.addEventListener('click', () => {
+        if (confirm('Reset progress for all cards?')) {
+                seen.clear();
+                getRandomCard();
+        }
 });
 
 showPile();
